@@ -1,0 +1,53 @@
+class Solution {
+public:
+    unordered_map<int, vector<int>> adj;
+    unordered_map<int, int> indegree, outdegree;
+    vector<int> path;
+
+    void dfs(int node) {
+        while (!adj[node].empty()) {
+            int next = adj[node].back();
+            adj[node].pop_back();
+
+            dfs(next);
+        }
+
+        path.push_back(node);
+    }
+
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        adj.clear();
+        indegree.clear();
+        outdegree.clear();
+        path.clear();
+
+        for (auto& p : pairs) {
+            int u = p[0];
+            int v = p[1];
+
+            adj[u].push_back(v);
+            outdegree[u]++;
+            indegree[v]++;
+        }
+
+        int start = pairs[0][0];
+
+        for (auto& [node, degree] : outdegree) {
+            if (degree == indegree[node] + 1) {
+                start = node;
+                break;
+            }
+        }
+
+        dfs(start);
+        reverse(path.begin(), path.end());
+
+        vector<vector<int>> ans;
+
+        for (int i = 1; i < path.size(); i++) {
+            ans.push_back({path[i - 1], path[i]});
+        }
+
+        return ans;
+    }
+};
